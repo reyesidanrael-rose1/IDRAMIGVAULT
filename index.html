@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDRAMIGVAULT — Full-Stack E-Wallet &amp; Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">₱</div>
+          <div>
+            <div class="brand-title">IDRAMIGVAULT</div>
+            <div id="backendBadge" class="brand-subtitle">Local Sandbox Engine</div>
+          </div>
+        </div>
+
+        <div id="headerAuthControls" class="header-controls hidden">
+          <button id="currencyToggleBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Toggle display currency between PHP and USD">
+            <span id="currencyFlag">🇵🇭</span>
+            <span id="currencyCode">PHP (₱)</span>
+          </button>
+
+          <button id="demoResetBtn" type="button" class="btn btn-ghost btn-sm hidden" aria-label="Reset demo sandbox state">
+            Reset Demo
+          </button>
+
+          <div class="user-chip" id="headerUserChip">
+            <span id="headerAvatar" class="avatar-badge avatar-emerald" aria-hidden="true">PV</span>
+            <div class="user-chip-meta">
+              <span id="headerUserName" class="user-chip-name">Account</span>
+              <span id="headerWalletId" class="user-chip-id">PV-000000</span>
+            </div>
+          </div>
+
+          <button id="logoutBtn" type="button" class="btn btn-outline btn-sm" aria-label="Sign out of wallet">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    
+    <main id="mainContent" class="main-container" role="main">
+      
+      <section id="authView" class="auth-wrapper" aria-labelledby="authHeading">
+        <div class="auth-card card">
+          <div class="auth-header">
+            <span class="pill pill-emerald">Simulated Financial Ledger • Integer Centavos</span>
+            <h1 id="authHeading" class="auth-title">Welcome to PesoVault</h1>
+            <p class="auth-description">
+              High-trust e-wallet simulation with atomic balance updates, PIN confirmation, daily limit guards, and immutable transaction receipts.
+            </p>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button id="tabLogin" type="button" role="tab" aria-selected="true" class="auth-tab active">Sign In</button>
+            <button id="tabRegister" type="button" role="tab" aria-selected="false" class="auth-tab">Create Account</button>
+          </div>
+
+          <div id="authAlert" class="alert alert-error hidden" role="alert"></div>
+
+          
+          <form id="loginForm" class="stack-md" novalidate>
+            <div class="field">
+              <label for="loginIdentifier">Email or Wallet ID</label>
+              <input id="loginIdentifier" name="identifier" type="text" autocomplete="username" placeholder="e.g. maria@pesovault.ph or PV-849201" required />
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            </div>
+
+            <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block">
+              Sign In to Wallet
+            </button>
+          </form>
+
+          
+          <form id="registerForm" class="stack-md hidden" novalidate>
+            <div class="field">
+              <label for="regFullName">Full Name</label>
+              <input id="regFullName" name="fullName" type="text" autocomplete="name" placeholder="e.g. Juan Dela Cruz" required />
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="regEmail">Email Address</label>
+                <input id="regEmail" name="email" type="email" autocomplete="email" placeholder="juan@example.ph" required />
+              </div>
+
+              <div class="field">
+                <label for="regHandle">Contact Handle / Mobile</label>
+                <input id="regHandle" name="handle" type="text" placeholder="@juan.dc or +63 917 000 0000" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="regPassword">Password (min. 6 chars)</label>
+                <input id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="Create password" required />
+              </div>
+
+              <div class="field">
+                <label for="regPin">Transaction PIN (4–6 digits)</label>
+                <input id="regPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="e.g. 1234" required />
+              </div>
+            </div>
+
+            <button id="registerSubmitBtn" type="submit" class="btn btn-primary btn-block">
+              Create Wallet (₱15,000.00 Starter)
+            </button>
+          </form>
+
+          <div class="divider"><span>or explore immediately</span></div>
+
+          <button id="launchDemoBtn" type="button" class="btn btn-secondary btn-block">
+            Launch One-Click Demo Wallet (Dan Reyes • ₱48,250.00)
+          </button>
+        </div>
+      </section>
+
+      
+      <section id="walletShell" class="wallet-shell hidden" aria-label="Wallet application">
+        
+        <nav class="subnav" aria-label="Wallet sections">
+          <button type="button" data-nav="dashboard" class="nav-pill active" aria-current="page">Dashboard</button>
+          <button type="button" data-nav="send" class="nav-pill">Send Money</button>
+          <button type="button" data-nav="cash" class="nav-pill">Cash In / Out</button>
+          <button type="button" data-nav="receive" class="nav-pill">Receive / QR</button>
+          <button type="button" data-nav="history" class="nav-pill">Ledger &amp; Receipts</button>
+          <button type="button" data-nav="profile" class="nav-pill">Profile &amp; Limits</button>
+        </nav>
+
+        <!-- TAB 1: DASHBOARD -->
+        <div id="view-dashboard" class="tab-panel stack-lg">
+          <div class="dashboard-grid">
+            <!-- Balance Card -->
+            <div class="card balance-card">
+              <div class="balance-top">
+                <div>
+                  <div class="balance-label-row">
+                    <span class="balance-label">Available Balance</span>
+                    <button id="toggleBalanceVisibilityBtn" type="button" class="icon-btn" aria-label="Toggle balance visibility" title="Show or hide balance">
+                      <span id="eyeIcon">👁️</span>
+                    </button>
+                  </div>
+                  <div id="dashboardBalance" class="balance-amount tabular-nums">₱0.00</div>
+                </div>
+
+                <div class="wallet-id-box">
+                  <span class="meta-caption">Wallet ID</span>
+                  <div class="wallet-id-copy-row">
+                    <code id="dashboardWalletId" class="wallet-code">PV-000000</code>
+                    <button id="copyWalletIdBtn" type="button" class="btn btn-ghost btn-xs" aria-label="Copy Wallet ID">Copy</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="balance-footer">
+                <div class="kyc-status-row">
+                  <span id="dashboardKycBadge" class="pill pill-amber">Unverified Tier</span>
+                  <span id="dashboardHoldInfo" class="meta-caption tabular-nums">Pending holds: ₱0.00</span>
+                </div>
+
+                <div class="limit-meter">
+                  <div class="limit-meter-labels">
+                    <span>Daily Outgoing Limit</span>
+                    <span id="dailyLimitText" class="tabular-nums">₱0.00 / ₱10,000.00</span>
+                  </div>
+                  <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dailyLimitBar">
+                    <div id="dailyLimitFill" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            
+            <div class="card quick-actions-card">
+              <h2 class="section-title">Quick Actions</h2>
+              <p class="section-subtitle">Execute transfers, top-ups, or withdrawals with PIN protection.</p>
+
+              <div class="quick-actions-grid">
+                <button type="button" data-quick-nav="send" class="action-tile">
+                  <span class="action-icon action-icon-send" aria-hidden="true">↗</span>
+                  <span class="action-title">Send Money</span>
+                  <span class="action-desc">P2P by ID, email, or handle</span>
+                </button>
+
+                <button type="button" data-quick-nav="cash" data-cash-mode="cash_in" class="action-tile">
+                  <span class="action-icon action-icon-in" aria-hidden="true">+</span>
+                  <span class="action-title">Cash In</span>
+                  <span class="action-desc">Bank, card, or OTC partner</span>
+                </button>
+
+                <button type="button" data-quick-nav="cash" data-cash-mode="cash_out" class="action-tile">
+                  <span class="action-icon action-icon-out" aria-hidden="true">↓</span>
+                  <span class="action-title">Cash Out</span>
+                  <span class="action-desc">Withdraw to bank or outlet</span>
+                </button>
+
+                <button type="button" data-quick-nav="receive" class="action-tile">
+                  <span class="action-icon action-icon-qr" aria-hidden="true">❖</span>
+                  <span class="action-title">Receive / QR</span>
+                  <span class="action-desc">Share QR &amp; payment link</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-title">Recent Activity</h2>
+                <p class="section-subtitle">Latest immutable ledger entries. Click any row for a digital receipt.</p>
+              </div>
+              <button type="button" data-quick-nav="history" class="btn btn-outline btn-sm">
+                View Full Ledger →
+              </button>
+            </div>
+
+            <div id="recentActivityList" class="tx-list"></div>
+          </div>
+        </div>
+
+        
+        <div id="view-send" class="tab-panel hidden">
+          <div class="card narrow-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-title">Send Money (P2P)</h2>
+                <p class="section-subtitle">Look up a recipient, review transfer totals, and confirm with your PIN.</p>
+              </div>
+              <span class="pill pill-emerald">₱0.00 P2P Fee</span>
+            </div>
+
+            <div id="sendAlert" class="alert alert-error hidden" role="alert"></div>
+
+            
+            <form id="sendForm" class="stack-md" novalidate>
+              <div class="field">
+                <label for="recipientQuery">Recipient (Wallet ID, Email, or Handle)</label>
+                <div class="input-with-action">
+                  <input id="recipientQuery" name="recipientQuery" type="text" placeholder="e.g. PV-510492, liam@pesovault.ph, or @liam.reyes" autocomplete="off" required />
+                  <button id="lookupRecipientBtn" type="button" class="btn btn-secondary btn-sm">Lookup</button>
+                </div>
+                <div class="quick-contacts" id="quickContactsRow" aria-label="Suggested recipients"></div>
+              </div>
+
+              <div id="recipientPreviewCard" class="recipient-card hidden" aria-live="polite"></div>
+
+              <div class="field">
+                <label for="sendAmount">Amount (<span class="active-currency-label">PHP ₱</span>)</label>
+                <input id="sendAmount" name="amount" type="text" inputmode="decimal" placeholder="0.00" required />
+                <div class="field-hint-row">
+                  <span id="sendAvailableHint" class="meta-caption tabular-nums">Available: ₱0.00</span>
+                  <span id="sendPerTxHint" class="meta-caption tabular-nums">Max / txn: ₱10,000.00</span>
+                </div>
+                <div id="sendAmountError" class="field-error hidden" role="alert"></div>
+              </div>
+
+              <div class="field">
+                <label for="sendNote">Note / Reference Memo (Optional)</label>
+                <input id="sendNote" name="note" type="text" maxlength="80" placeholder="e.g. Dinner split, invoice #104" />
+              </div>
+
+              <button id="sendReviewBtn" type="submit" class="btn btn-primary btn-block">
+                Review Transfer
+              </button>
+            </form>
+
+            
+            <div id="sendReviewPanel" class="review-panel hidden stack-md">
+              <div class="review-banner">
+                <strong>Confirm Transfer Details</strong>
+                <span class="meta-caption">Funds deduct from your wallet and credit the recipient atomically.</span>
+              </div>
+
+              <dl class="summary-list" id="sendReviewSummary"></dl>
+
+              <div class="row-actions">
+                <button id="sendBackBtn" type="button" class="btn btn-outline flex-1">Back to Edit</button>
+                <button id="sendAuthorizeBtn" type="button" class="btn btn-primary flex-1">Authorize with PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="view-cash" class="tab-panel hidden">
+          <div class="card narrow-card">
+            <div class="mode-switch" role="tablist" aria-label="Cash flow mode">
+              <button id="modeCashInBtn" type="button" role="tab" aria-selected="true" class="mode-btn active">Cash In (Top-Up)</button>
+              <button id="modeCashOutBtn" type="tab" aria-selected="false" class="mode-btn">Cash Out (Withdraw)</button>
+            </div>
+
+            <div id="cashAlert" class="alert alert-error hidden" role="alert"></div>
+
+            
+            <form id="cashInForm" class="stack-md" novalidate>
+              <div class="field">
+                <label for="cashInChannel">Top-Up Channel</label>
+                <select id="cashInChannel" name="channel">
+                  <option value="instapay_bank">Linked Bank Account (InstaPay) — ₱10.00 flat fee</option>
+                  <option value="debit_card">Debit / Credit Card — 1.50% fee (min ₱15.00)</option>
+                  <option value="otc_partner">Over-the-Counter Partner (7-Eleven / Cebuana) — ₱20.00 flat fee</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cashInAccountRef">Account / Card / Partner Reference</label>
+                <input id="cashInAccountRef" name="accountRef" type="text" value="BPI Savings •••• 4821" required />
+              </div>
+
+              <div class="field">
+                <label for="cashInAmount">Top-Up Amount (<span class="active-currency-label">PHP ₱</span>)</label>
+                <input id="cashInAmount" name="amount" type="text" inputmode="decimal" placeholder="500.00" required />
+                <div id="cashInAmountError" class="field-error hidden" role="alert"></div>
+              </div>
+
+              <div class="breakdown-box" id="cashInBreakdown"></div>
+
+              <button id="cashInSubmitBtn" type="submit" class="btn btn-primary btn-block">
+                Confirm Cash In
+              </button>
+            </form>
+
+            
+            <form id="cashOutForm" class="stack-md hidden" novalidate>
+              <div class="field">
+                <label for="cashOutChannel">Withdrawal Destination</label>
+                <select id="cashOutChannel" name="channel">
+                  <option value="bank_instapay">Bank Transfer (InstaPay • Completed) — ₱15.00 fee</option>
+                  <option value="bank_pesonet">Bank Batch Clearing (PESONet • Pending) — ₱10.00 fee</option>
+                  <option value="remittance_otc">Remittance Pickup (Pending Verification) — ₱25.00 fee</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cashOutDestination">Destination Account / Pickup Name</label>
+                <input id="cashOutDestination" name="destination" type="text" value="BDO Checking •••• 9014" required />
+              </div>
+
+              <div class="field">
+                <label for="cashOutAmount">Withdrawal Amount (<span class="active-currency-label">PHP ₱</span>)</label>
+                <input id="cashOutAmount" name="amount" type="text" inputmode="decimal" placeholder="1000.00" required />
+                <div class="field-hint-row">
+                  <span id="cashOutAvailableHint" class="meta-caption tabular-nums">Available: ₱0.00</span>
+                  <span id="cashOutLimitHint" class="meta-caption tabular-nums">Daily left: ₱10,000.00</span>
+                </div>
+                <div id="cashOutAmountError" class="field-error hidden" role="alert"></div>
+              </div>
+
+              <div class="breakdown-box" id="cashOutBreakdown"></div>
+
+              <button id="cashOutReviewBtn" type="submit" class="btn btn-primary btn-block">
+                Review Cash Out
+              </button>
+            </form>
+
+            
+            <div id="cashOutReviewPanel" class="review-panel hidden stack-md">
+              <div class="review-banner">
+                <strong>Confirm Withdrawal Request</strong>
+                <span class="meta-caption">Review fees, settlement status, and total wallet deduction before entering your PIN.</span>
+              </div>
+              <dl class="summary-list" id="cashOutReviewSummary"></dl>
+              <div class="row-actions">
+                <button id="cashOutBackBtn" type="button" class="btn btn-outline flex-1">Back</button>
+                <button id="cashOutAuthorizeBtn" type="button" class="btn btn-primary flex-1">Authorize with PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="view-receive" class="tab-panel hidden">
+          <div class="card narrow-card receive-card">
+            <span class="pill pill-emerald">Instant Payment Request</span>
+            <h2 class="section-title">Receive Money</h2>
+            <p class="section-subtitle">Share your Wallet ID, QR code, or payment link to receive P2P funds.</p>
+
+            <div class="qr-frame" id="qrCodeContainer" aria-label="Generated QR code for receiving payments"></div>
+
+            <div class="receive-details">
+              <div class="receive-row">
+                <span class="meta-caption">Account Holder</span>
+                <strong id="receiveName">—</strong>
+              </div>
+              <div class="receive-row">
+                <span class="meta-caption">Wallet ID</span>
+                <code id="receiveWalletId" class="wallet-code">PV-000000</code>
+              </div>
+              <div class="receive-row">
+                <span class="meta-caption">Handle</span>
+                <span id="receiveHandle">@handle</span>
+              </div>
+            </div>
+
+            <div class="field text-left">
+              <label for="requestAmountInput">Optional Request Amount (<span class="active-currency-label">PHP ₱</span>)</label>
+              <input id="requestAmountInput" type="text" inputmode="decimal" placeholder="e.g. 250.00 (updates QR &amp; link)" />
+            </div>
+
+            <div class="field text-left">
+              <label for="paymentLinkOutput">Shareable Payment Link</label>
+              <div class="input-with-action">
+                <input id="paymentLinkOutput" type="text" readonly />
+                <button id="copyPaymentLinkBtn" type="button" class="btn btn-secondary btn-sm">Copy Link</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="view-history" class="tab-panel hidden">
+          <div class="card stack-md">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-title">Ledger &amp; Digital Receipts</h2>
+                <p class="section-subtitle">Immutable audit trail of every top-up, transfer, receipt, and withdrawal.</p>
+              </div>
+              <button id="exportCsvBtn" type="button" class="btn btn-outline btn-sm">Export CSV</button>
+            </div>
+
+            <div class="filters-grid">
+              <div class="field">
+                <label for="filterSearch">Search ID, Counterparty, or Note</label>
+                <input id="filterSearch" type="search" placeholder="Search TXN-... or name" />
+              </div>
+
+              <div class="field">
+                <label for="filterType">Transaction Type</label>
+                <select id="filterType">
+                  <option value="ALL">All Types</option>
+                  <option value="CASH_IN">Cash In</option>
+                  <option value="SEND">Send (P2P Out)</option>
+                  <option value="RECEIVE">Receive (P2P In)</option>
+                  <option value="CASH_OUT">Cash Out</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="filterStatus">Status</label>
+                <select id="filterStatus">
+                  <option value="ALL">All Statuses</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="FAILED">Failed</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="ledgerContainer" class="ledger-list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- TAB 6: PROFILE & LIMITS -->
+        <div id="view-profile" class="tab-panel hidden">
+          <div class="dashboard-grid">
+            <div class="card stack-md">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="section-title">Account Profile</h2>
+                  <p class="section-subtitle">Manage display details, avatar theme, and PIN security.</p>
+                </div>
+                <span id="profileKycPill" class="pill pill-amber">Unverified</span>
+              </div>
+
+              <div id="profileAlert" class="alert alert-success hidden" role="status"></div>
+
+              <form id="profileForm" class="stack-md" novalidate>
+                <div class="field">
+                  <label for="profileDisplayName">Display Name</label>
+                  <input id="profileDisplayName" type="text" required />
+                </div>
+
+                <div class="field">
+                  <label for="profileHandle">Contact Handle / Mobile</label>
+                  <input id="profileHandle" type="text" required />
+                </div>
+
+                <div class="field">
+                  <label for="profileAvatarColor">Avatar Accent</label>
+                  <select id="profileAvatarColor">
+                    <option value="avatar-emerald">Emerald Mint</option>
+                    <option value="avatar-indigo">Indigo Slate</option>
+                    <option value="avatar-amber">Warm Amber</option>
+                    <option value="avatar-rose">Crimson Rose</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="profileNewPin">Update Transaction PIN (4–6 digits, optional)</label>
+                  <input id="profileNewPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Leave blank to keep current PIN" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Save Profile Changes</button>
+              </form>
+            </div>
+
+            <div class="card stack-md">
+              <h2 class="section-title">Verification Tier &amp; Limits</h2>
+              <p class="section-subtitle">Simulated KYC tiers control single-transaction and daily outgoing caps.</p>
+
+              <dl class="summary-list" id="limitsSummaryList"></dl>
+
+              <div id="kycUpgradeBox" class="kyc-upgrade-box">
+                <div>
+                  <strong>Upgrade to Verified Tier</strong>
+                  <p class="meta-caption">Unlocks ₱100,000.00 daily outgoing limit and ₱50,000.00 per-transfer cap.</p>
+                </div>
+                <button id="verifyAccountBtn" type="button" class="btn btn-secondary btn-sm">Verify Identity Now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    
+    <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2 id="pinModalTitle" class="section-title">Authorize Transaction</h2>
+          <button id="closePinModalBtn" type="button" class="icon-btn" aria-label="Close PIN authorization modal">✕</button>
+        </div>
+
+        <p id="pinModalSubtitle" class="section-subtitle">Enter your 4–6 digit transaction PIN to execute this operation.</p>
+
+        <div id="pinModalAlert" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="pinModalForm" class="stack-md" novalidate>
+          <div class="field">
+            <label for="pinInput">Transaction PIN</label>
+            <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" placeholder="••••" required />
+            <span class="meta-caption" id="pinHintText">Demo / new accounts default to PIN <strong>1234</strong> unless changed.</span>
+          </div>
+
+          <div class="row-actions">
+            <button id="cancelPinBtn" type="button" class="btn btn-outline flex-1">Cancel</button>
+            <button id="confirmPinBtn" type="submit" class="btn btn-primary flex-1">Confirm &amp; Execute</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    
+    <div id="receiptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+      <div class="modal-card card receipt-modal-card">
+        <div class="modal-header">
+          <div>
+            <span id="receiptStatusPill" class="pill pill-emerald">COMPLETED</span>
+            <h2 id="receiptModalTitle" class="section-title mt-1">Official Digital Receipt</h2>
+          </div>
+          <button id="closeReceiptModalBtn" type="button" class="icon-btn" aria-label="Close receipt modal">✕</button>
+        </div>
+
+        <div id="receiptBody" class="receipt-body"></div>
+
+        <div class="row-actions mt-4">
+          <button id="settlePendingBtn" type="button" class="btn btn-secondary flex-1 hidden">Simulate Clearing (Complete)</button>
+          <button id="printReceiptBtn" type="button" class="btn btn-outline flex-1">Print / Save PDF</button>
+          <button id="doneReceiptBtn" type="button" class="btn btn-primary flex-1">Done</button>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  
+  <script defer src="./app.js"></script>
+</body>
+</html>
